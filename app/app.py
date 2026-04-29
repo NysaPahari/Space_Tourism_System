@@ -16,25 +16,20 @@ def get_connection():
 # -----------------------
 # WAIT FOR DATABASE INITIALIZATION
 # -----------------------
-@st.cache_resource
-def wait_for_db_ready(max_retries=30, retry_delay=2):
-    """Wait for database tables to be initialized before proceeding."""
-    for attempt in range(max_retries):
-        try:
-            conn = get_connection()
-            cur = conn.cursor()
-            cur.execute("SELECT COUNT(*) FROM user_tables WHERE table_name='CUSTOMERS'")
-            result = cur.fetchone()
-            cur.close()
-            conn.close()
-            
-            if result and result[0] > 0:
-                return True
-        except Exception as e:
-            pass
+def check_db_ready():
+    """Check if database tables are initialized."""
+    try:
+        conn = get_connection()
+        cur = conn.cursor()
+        cur.execute("SELECT COUNT(*) FROM user_tables WHERE table_name='CUSTOMERS'")
+        result = cur.fetchone()
+        cur.close()
+        conn.close()
         
-        if attempt < max_retries - 1:
-            time.sleep(retry_delay)
+        if result and result[0] > 0:
+            return True
+    except Exception as e:
+        pass
     
     return False
 
@@ -71,10 +66,21 @@ menu = st.sidebar.radio(
 st.sidebar.info("Connected to Oracle DB")
 
 # Check if database is ready
-if not wait_for_db_ready():
-    st.error("⏳ Database is still initializing... Please wait and refresh the page in a few moments.")
-    st.info("The Oracle database container is setting up tables and seed data. This typically takes 1-2 minutes on first startup.")
-    st.stop()
+if not st.session_state.get("db_ready", False):
+    if check_db_ready():
+        st.session_state.db_ready = True
+        try:
+            st.rerun()
+        except AttributeError:
+            st.experimental_rerun()
+    else:
+        st.info("⏳ Waiting for Oracle database to initialize. This typically takes 1-2 minutes on first startup.")
+        st.warning("🔄 This page will automatically refresh every 5 seconds until the database is ready...")
+        time.sleep(5)
+        try:
+            st.rerun()
+        except AttributeError:
+            st.experimental_rerun()
 
 
 # ==========================================================================

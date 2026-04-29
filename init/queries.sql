@@ -1,3 +1,4 @@
+CONNECT appuser/appuser123@//localhost/XEPDB1;
 SELECT 
     sa.AgencyName,
     tp.PackageName,

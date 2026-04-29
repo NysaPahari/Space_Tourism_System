@@ -1,5 +1,5 @@
 SET DEFINE OFF;
-
+CONNECT appuser/appuser123@//localhost/XEPDB1;
 CREATE TABLE customers (
     CustomerID VARCHAR2(50) PRIMARY KEY,
     Name VARCHAR2(100),

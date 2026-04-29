@@ -1,4 +1,5 @@
 SET DEFINE OFF;
+CONNECT appuser/appuser123@//localhost/XEPDB1;
 ALTER SESSION SET NLS_DATE_FORMAT='YYYY-MM-DD';
 
 -- ============================================
